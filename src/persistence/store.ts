@@ -55,6 +55,9 @@ export interface Store {
   saveAuthToken(record: { userId: string; purpose: AuthTokenPurpose; tokenHash: string; expiresAt: string }): Promise<void>;
   // Marks the token used and returns its user, once: null when unknown, used already, expired or for another purpose.
   consumeAuthToken(tokenHash: string, purpose: AuthTokenPurpose, now: string): Promise<{ userId: string } | null>;
+  // Live QA 2026-12-13: the user of a token of this purpose that was ALREADY used (null when unknown, unused
+  // or for another purpose). Lets a confirmation link opened first by a mail scanner say "already confirmed".
+  usedAuthTokenOwner(tokenHash: string, purpose: AuthTokenPurpose): Promise<{ userId: string } | null>;
   getMembership(userId: string, organizationId?: string): Promise<OrganizationMember | null>;
   getOrganization(id: string): Promise<Organization | null>;
   updateOrganization(id: string, name: string): Promise<Organization | null>;

@@ -57,8 +57,10 @@
   async function verify(token) {
     page("Confirming your email…", "One moment.", "");
     try {
-      await api("/auth/verify-email", { token });
-      page("Email confirmed", "Thank you. Certificates, approvals and signed Assurance Packs are now open to your account.", links);
+      const result = await api("/auth/verify-email", { token });
+      // Live QA 2026-12-13: a work mailbox's link scanner often opens the link before the person does.
+      if (result && result.alreadyConfirmed) page("Email already confirmed", "Your email address is already confirmed (your mail system may have opened this link first). Certificates, approvals and signed Assurance Packs are open to your account.", links);
+      else page("Email confirmed", "Thank you. Certificates, approvals and signed Assurance Packs are now open to your account.", links);
     } catch (error) {
       page("This link did not work", `${esc(error.message)} Links expire after 48 hours and work once; sign in and use “Send a new link” at the top of the page.`, links);
     }

@@ -193,10 +193,11 @@ describe("email verification", () => {
       expect([url, r.statusCode, body<{ error: { code: string } }>(r).error.code]).toEqual([url, 403, "EMAIL_NOT_VERIFIED"]);
     }
 
-    // Opening the link verifies the address, once.
+    // Opening the link verifies the address, once; opening it again only reports that it is already
+    // confirmed (live QA 2026-12-13: mail scanners open the link first) and changes nothing.
     const raw = linkToken(ctx.outbox, "verify-me@example.test", "verify");
-    expect((await ctx.app.inject({ method: "POST", url: "/api/v1/auth/verify-email", payload: { token: raw } })).statusCode).toBe(200);
-    expect((await ctx.app.inject({ method: "POST", url: "/api/v1/auth/verify-email", payload: { token: raw } })).statusCode).toBe(400);
+    expect(data<{ alreadyConfirmed?: boolean }>(await ctx.app.inject({ method: "POST", url: "/api/v1/auth/verify-email", payload: { token: raw } })).alreadyConfirmed).toBeUndefined();
+    expect(data<{ alreadyConfirmed?: boolean }>(await ctx.app.inject({ method: "POST", url: "/api/v1/auth/verify-email", payload: { token: raw } })).alreadyConfirmed).toBe(true);
     expect(data<{ emailVerified: boolean }>(await authed(ctx, "GET", "/api/v1/auth/me", token)).emailVerified).toBe(true);
     expect((await authed(ctx, "POST", `/api/v1/analyses/${analysisId}/assurance-pack`, token, {})).statusCode).toBe(200);
   });
