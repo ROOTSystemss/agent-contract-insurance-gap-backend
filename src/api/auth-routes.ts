@@ -280,6 +280,8 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   app.post("/verify-email", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request) => {
     const { token } = tokenBody.parse(request.body);
     const userId = await app.accountSecurity.consume(token, "verify_email");
+    // Live QA 2026-12-13: the person's own click after a mail scanner used the link first.
+    if (!userId && (await app.accountSecurity.alreadyConfirmedBy(token))) return success(request, { emailVerified: true, alreadyConfirmed: true });
     if (!userId) throw new AppError(400, "INVALID_OR_EXPIRED_LINK", "This confirmation link is not valid any more. Sign in and send yourself a new one.");
     await app.store.setEmailVerified(userId, new Date().toISOString());
     return success(request, { emailVerified: true });

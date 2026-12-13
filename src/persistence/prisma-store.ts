@@ -321,6 +321,11 @@ export class PrismaStore implements Store {
     return row ? { userId: row.userId } : null;
   }
 
+  async usedAuthTokenOwner(tokenHash: string, purpose: AuthTokenPurpose): Promise<{ userId: string } | null> {
+    const row = await this.client.authToken.findFirst({ where: { tokenHash, purpose, usedAt: { not: null } }, select: { userId: true } });
+    return row ? { userId: row.userId } : null;
+  }
+
   async getMembership(userId: string, organizationId?: string): Promise<OrganizationMember | null> {
     const row = await this.client.organizationMember.findFirst({
       where: { userId, ...(organizationId ? { organizationId } : {}) },

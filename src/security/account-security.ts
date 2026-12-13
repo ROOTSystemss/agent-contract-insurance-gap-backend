@@ -92,6 +92,18 @@ export class AccountSecurity {
     return claimed ? claimed.userId : null;
   }
 
+  // Live QA 2026-12-13: business mailboxes (Safe Links, Mimecast, Zoho, Proofpoint) open links in new mail
+  // before the person does, and the account page confirms on load, so the scanner uses the one-time link.
+  // A verify link that was already used, for an account that is now confirmed, is reported as such instead
+  // of as a broken link. Nothing is changed by this check, and it never applies to reset links.
+  async alreadyConfirmedBy(token: unknown): Promise<boolean> {
+    if (typeof token !== "string" || !TOKEN_RE.test(token)) return false;
+    const owner = await this.store.usedAuthTokenOwner(hashToken(token), "verify_email");
+    if (!owner) return false;
+    const user = await this.store.getUser(owner.userId);
+    return Boolean(user && this.isVerified(user));
+  }
+
   async requireVerified(userId: string): Promise<void> {
     if (!this.required) return;
     const user = await this.store.getUser(userId);

@@ -157,6 +157,11 @@ export class MemoryStore implements Store {
     return { userId: token.userId };
   }
 
+  async usedAuthTokenOwner(tokenHash: string, purpose: AuthTokenPurpose): Promise<{ userId: string } | null> {
+    const token = this.authTokens.get(tokenHash);
+    return token && token.purpose === purpose && token.usedAt ? { userId: token.userId } : null;
+  }
+
   async getMembership(userId: string, organizationId?: string): Promise<OrganizationMember | null> {
     const found = [...this.memberships.values()].find(
       (membership) =>
