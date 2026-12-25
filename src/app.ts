@@ -283,6 +283,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   let retentionTimer: NodeJS.Timeout | undefined;
   app.addHook("onReady", async () => {
+    if (process.env.DISABLE_BACKGROUND_JOBS === "1") {
+      app.log.info("Background jobs disabled (DISABLE_BACKGROUND_JOBS=1).");
+      return;
+    }
     const result = await documentService.purgeExpired();
     if (result.deleted || result.failed) app.log.info(result, "document retention sweep completed");
     retentionTimer = setInterval(() => {
