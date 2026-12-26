@@ -434,3 +434,6 @@ table.data tbody tr.clickable:hover { background: rgba(243, 234, 217, 0.03); }
 .notice--error b{display:block;margin-bottom:4px}
 .notice--error .btn{margin-top:8px}
 
+
+/* Constrain alert/status banner icons inside .panel so they never expand to full width */
+.panel > svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--saffron); }
