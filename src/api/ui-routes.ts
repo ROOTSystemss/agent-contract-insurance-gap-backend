@@ -11,6 +11,7 @@ const assets = {
   "/tokens.css": { file: "tokens.css", type: "text/css; charset=utf-8" },
   "/styles.css": { file: "styles.css", type: "text/css; charset=utf-8" },
   "/floor3.css": { file: "floor3.css", type: "text/css; charset=utf-8" },
+  "/branch3-unified.css": { file: "branch3-unified.css", type: "text/css; charset=utf-8" },
   "/favicon.svg": { file: "favicon.svg", type: "image/svg+xml" },
   "/favicon-64.png": { file: "favicon-64.png", type: "image/png" },
   "/apple-touch-icon.png": { file: "apple-touch-icon.png", type: "image/png" },
